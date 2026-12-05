@@ -119,5 +119,5 @@ class CandidateOutcome(Base):
     trigger_hit: Mapped[Optional[bool]] = mapped_column(Boolean)
     stop_hit: Mapped[Optional[bool]] = mapped_column(Boolean)
     target_hit: Mapped[Optional[bool]] = mapped_column(Boolean)
-    outcome: Mapped[str] = mapped_column(String(20), nullable=False)
+    outcome: Mapped[str] = mapped_column(String(64), nullable=False)
     bars_to_outcome: Mapped[Optional[int]] = mapped_column(Integer)
