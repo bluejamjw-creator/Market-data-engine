@@ -28,6 +28,20 @@ def run_migrations_online() -> None:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
+        # Compatibility repair for existing PostgreSQL installations.
+        # Widen only the affected column; preserve all recorded outcomes.
+        if connection.dialect.name == "postgresql":
+            from sqlalchemy import text
+            with connection.begin():
+                length = connection.execute(text(
+                    "SELECT character_maximum_length FROM information_schema.columns "
+                    "WHERE table_schema = current_schema() AND table_name = 'candidate_outcomes' "
+                    "AND column_name = 'outcome'"
+                )).scalar_one_or_none()
+                if length is not None and length < 64:
+                    connection.execute(text(
+                        "ALTER TABLE candidate_outcomes ALTER COLUMN outcome TYPE VARCHAR(64)"
+                    ))
     connectable.dispose()
 
 
