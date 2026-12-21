@@ -80,3 +80,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(router)
+
+from app.research_candles import router as research_router
+app.include_router(research_router)
